@@ -4,6 +4,8 @@ An interactive dashboard that measures how concentrated the Brazilian Ministry o
 is across supplier groups, 2023 to 2025. It uses real public data from Compras.gov.br, transparent
 formulas, and tests against an independent reference calculation.
 
+**[Open the live dashboard](https://claude.ai/artifact/4FFz3DME5ecEG8ZxBqFVH3)**
+
 - **Data:** Compras.gov.br open data API, contracts module, órgão 26000 (Ministry of Education).
   1,143 records pulled on 2026-12-09, 1,117 instruments after cleaning, R$ 1.57 billion contracted value.
   Real data, not synthetic.
