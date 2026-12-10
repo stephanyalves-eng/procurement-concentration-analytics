@@ -28,13 +28,13 @@ export function Executive({ rows, c, filtered = false }: { rows: Row[]; c: Conce
             <h1>{headline(c, filtered)}</h1>
             {!na && <p className="lede">The five largest groups hold {pct(c.top5Share)} of the value. HHI is {int(Math.round(c.hhi))}, which equals about {dec1(effectiveSuppliers(c.hhi))} equally sized suppliers.</p>}
           </div>
-          <p className="callout"><b>Contracted value is not payments.</b> It is the amount agreed at signature, in nominal reais. Payments are not in this dataset.</p>
+          <p className="callout"><b>Recorded contracted value.</b> Compras.gov.br reports this value in nominal reais. Payment data is outside the dataset.</p>
         </div>
         {!na && <ConcentrationBar rows={rows} />}
       </section>
 
       <div className="kpis">
-        <Kpi lead label="Contracted value" value={brl(c.total)} note={`${int(c.instruments)} instruments, signed value`} />
+        <Kpi lead label="Contracted value" value={brl(c.total)} note={`${int(c.instruments)} instruments, as recorded`} />
         <Kpi label="Procurement instruments" value={int(c.instruments)} note="Contracts and commitment notes" />
         <Kpi label="Supplier groups" value={int(c.groups)} note="Grouped by CNPJ root" />
         <Kpi label="Core of 80% of value" value={int(c.coreCount)} unit={c.coreCount === 1 ? "group" : "groups"} unavailable={na} note={`${pct(c.corePctOfGroups)} of all supplier groups`} />

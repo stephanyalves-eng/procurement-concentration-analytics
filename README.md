@@ -11,7 +11,7 @@ formulas, and tests against an independent reference calculation.
 - **Data:** Compras.gov.br open data API, contracts module, órgão 26000 (Ministry of Education).
   1,143 records pulled on 2026-12-09, 1,117 instruments after cleaning, R$ 1.57 billion contracted value.
   Real data, not synthetic.
-- **Value measured:** contracted value at signature (`valorGlobal`). **Not payments.**
+- **Value measured:** recorded contracted value (`valorGlobal`), in nominal BRL. Payment data is outside the dataset.
 - **Design:** SA Design System 2.0 (official monogram, color tokens, Newsreader / IBM Plex).
 - **Language:** American English.
 
@@ -104,10 +104,10 @@ The committed `data/raw` and `data/processed` files are the exact inputs behind 
 
 ## Limits to keep in mind
 
-Contracted value is not payment. Contracts and commitment notes are both included. Supplier groups use the
-CNPJ root, so concentration is a lower bound. HHI antitrust thresholds are not procurement risk limits and
-are not applied. One ministry and three years only. See [methodology](docs/methodology.md) and the
-[QA report](docs/qa-report.md), which also lists what was not tested.
+The dataset includes contracts and commitment notes. CNPJ-root grouping can count commonly owned
+companies separately. Consolidating those companies can raise HHI and Top N shares and reduce the
+number of supplier groups. The analysis covers one ministry and three years. See the
+[methodology](docs/methodology.md) and [QA report](docs/qa-report.md).
 
 ## The dashboard in motion
 

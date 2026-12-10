@@ -19,12 +19,12 @@ change by year, category and procurement modality?
 | Term | Definition |
 |---|---|
 | Procurement instrument | One row: a contract (Contrato) or a commitment note (Empenho) |
-| Contracted value | `valorGlobal`, the value agreed at signature, nominal BRL. Not payments |
+| Recorded contracted value | `valorGlobal`, the total contract value reported by Compras.gov.br, in nominal BRL |
 | Year | Year of the initial term start. A multi-year contract counts once, in its start year, at full value |
 | Supplier group | First 8 digits of the CNPJ (company root). Foreign registrations keep their full identifier. CPF holders would be anonymized as PF-001 and up (none appeared) |
 | Category, modality | As recorded in the source, labeled in English |
 
-`valorAcumulado` is not used: 65% missing in the raw pull and it would double count amendments.
+The [Compras.gov.br API manual](https://www.gov.br/compras/pt-br/acesso-a-informacao/manuais/manual-dados-abertos/manual-api-compras.pdf#page=124) defines `valorGlobal` as total contract value. The snapshot does not establish when that value was first set. `valorAcumulado` is excluded from the analysis and is missing in 65% of the raw pull.
 
 ## 4. Cleaning rules (applied in this order)
 
@@ -74,7 +74,7 @@ browser checks. Items not tested are listed there.
 1. Contracted value is not payment. Cancellations, partial execution and timing are not observed.
 2. Contracts and commitment notes are mixed. By count, 847 of 1,117 instruments are commitment notes but
    they hold 0.9% of the value; 270 contracts hold 99.1%. Instrument counts are not sourcing events.
-3. CNPJ-root grouping is a lower bound: companies under common ownership with different roots stay separate.
+3. CNPJ-root grouping can count companies under common ownership separately. Consolidation could raise HHI and Top N shares and reduce the supplier-group count.
 4. Year is the term start year, not the signing, execution or payment year.
 5. One ministry, three years. Results do not generalize to other agencies or periods.
 6. Small categories and modalities (for example Works n=3, Competitive bidding n=2) give unstable HHI.

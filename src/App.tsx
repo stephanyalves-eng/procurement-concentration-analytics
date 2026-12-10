@@ -80,7 +80,7 @@ export function App() {
       <footer>
         <div className="container">
           <div><b>Source</b>Compras.gov.br open data, contracts module, órgão 26000. Extracted {META.extractedAtUtc.slice(0, 10)}.</div>
-          <div><b>What is measured</b>Contracted value at signature in nominal reais. It is not payments.</div>
+          <div><b>What is measured</b>Recorded contracted value from Compras.gov.br in nominal reais. Payment data is outside the dataset.</div>
           <div><b>About this analysis</b>Independent portfolio work. Not an official publication or an audit.</div>
         </div>
       </footer>

@@ -11,7 +11,7 @@ const DICT: [string, string, string][] = [
   ["category", "text", "Spend category, English label for the source field nomeCategoria."],
   ["supplier_group_id", "text", "First 8 digits of the CNPJ (company root). Foreign registrations keep their full identifier."],
   ["supplier_group_name", "text", "Name of the group member with the largest contracted value."],
-  ["contracted_value_brl", "decimal", "valorGlobal: contracted value at signature, nominal BRL. Not payments."],
+  ["contracted_value_brl", "decimal", "Recorded contracted value (valorGlobal), in nominal BRL."],
   ["value_missing_or_zero", "0/1", "1 when the source value is zero or missing. Counted as an instrument, adds 0 to value."],
 ];
 
@@ -42,7 +42,7 @@ export function About() {
 
       <Panel title="Definitions and formulas">
         <div className="prose">
-          <p><b>Contracted value</b> is <i>valorGlobal</i>, the value agreed at signature. It is not the amount paid. <i>valorAcumulado</i> is not used: it is missing in most records and would double count amendments.</p>
+          <p><b>Recorded contracted value</b> is the total contract value reported in <i>valorGlobal</i>, in nominal BRL. Payment data is outside the dataset. The analysis excludes <i>valorAcumulado</i>, which is missing in most source records.</p>
           <p><b>Supplier group</b>: first 8 digits of the CNPJ. Branches of one company merge into one group.</p>
           <div className="formula">share_i = value_i / Σ value<br />HHI = 10,000 × Σ share_i²<br />Top N share = Σ of the N largest share_i<br />Core of 80% = smallest k with Σ of the k largest share_i ≥ 0.80<br />Pareto point k = cumulative share of the k largest groups<br />Equivalent suppliers = 10,000 / HHI</div>
           <p>Instrument-level values are summed by group before shares are computed. Ties in value are ordered by group ID so results are repeatable. When total value is zero, shares and HHI are reported as unavailable instead of 0.</p>

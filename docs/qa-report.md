@@ -148,5 +148,12 @@ Escape closes a menu and returns focus to its button; Reset clears filters and t
 at 375 px on all four pages. New contrast ratios: Dark Muted on Deep Forest 7.63, Ivory on Deep Forest 11.24,
 Forest on Warm Ivory 10.64, Border Strong bars 3.76 against the page background.
 
-Still not tested after the revision: screen readers, an automated accessibility scanner, other browsers,
+Still not tested in that revision: screen readers, an automated accessibility scanner, other browsers,
 the 768 and 1,024 px widths, and the published Artifact rendering.
+
+## 7. Public Artifact check (2026-12-10)
+
+- Opened the [published Artifact](https://claude.ai/artifact/4FFz3DME5ecEG8ZxBqFVH3) in Chrome while signed out. The dashboard displayed all 1,117 instruments and an HHI of 938.
+- The 2024 filter returned 292 instruments. Reset restored all 1,117 instruments.
+- The IT and telecom filter returned 51 instruments and an HHI of 2,567, matching the rounded reference.
+- This check covered the currently published version at desktop width. The copy corrections in this repository require a separate update to the Artifact. Mobile rendering on the public link has not been verified.
