@@ -4,6 +4,8 @@ An interactive dashboard that measures how concentrated the Brazilian Ministry o
 is across supplier groups, 2023 to 2025. It uses real public data from Compras.gov.br, transparent
 formulas, and tests against an independent reference calculation.
 
+![Supplier concentration: HHI, Pareto analysis and top shares on Ministry of Education contracts](docs/media/medium-cover.png)
+
 **[Open the live dashboard](https://claude.ai/artifact/4FFz3DME5ecEG8ZxBqFVH3)**
 
 - **Data:** Compras.gov.br open data API, contracts module, órgão 26000 (Ministry of Education).
@@ -82,6 +84,14 @@ Contracted value is not payment. Contracts and commitment notes are both include
 CNPJ root, so concentration is a lower bound. HHI antitrust thresholds are not procurement risk limits and
 are not applied. One ministry and three years only. See [methodology](docs/methodology.md) and the
 [QA report](docs/qa-report.md), which also lists what was not tested.
+
+## The dashboard in motion
+
+![Filtering the dashboard by year](docs/media/dashboard-filters.gif)
+
+![Concentration figures with IT and telecom left out](docs/media/dashboard-without-it.gif)
+
+![Pareto curve and concentration charts](docs/media/dashboard-pareto.gif)
 
 ## License
 

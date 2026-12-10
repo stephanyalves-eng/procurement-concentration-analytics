@@ -51,10 +51,12 @@ export function Concentration({ rows, c }: { rows: Row[]; c: Conc }) {
         <Panel title="Concentration evolution"
           takeaway={byYear.length > 1 ? undefined : "Select two or more years to see change over time."}
           source="Each year is measured on its own, using instruments whose term started that year. A multi-year contract appears once, in its start year.">
+          <div className="legend"><span><i style={{ background: C.forest }} />Top 5 share</span><span><i style={{ background: C.blue }} />Top 10 share</span></div>
           <Lines ariaLabel={`Top 5 and top 10 share by year: ${byYear.map((y) => `${y.key} top 5 ${pct(y.c.top5Share)}, top 10 ${pct(y.c.top10Share)}`).join("; ")}`}
             data={byYear.map((y) => ({ name: y.key, top5: y.c.top5Share, top10: y.c.top10Share }))}
             series={[{ key: "top5", label: "Top 5 share", color: C.forest }, { key: "top10", label: "Top 10 share", color: C.blue }]}
             fmt={(v) => `${Math.round(v * 100)}%`} domain={[0, 1]} height={200} />
+          <div className="legend"><span><i style={{ background: C.plum }} />HHI</span></div>
           <Lines ariaLabel={`HHI by year: ${byYear.map((y) => `${y.key} ${Math.round(y.c.hhi)}`).join(", ")}`}
             data={byYear.map((y) => ({ name: y.key, hhi: y.c.hhi }))}
             series={[{ key: "hhi", label: "HHI", color: C.plum }]} fmt={(v) => int(Math.round(v))} height={200} />
