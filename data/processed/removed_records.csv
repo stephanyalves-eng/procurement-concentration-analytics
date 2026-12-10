@@ -1,0 +1,27 @@
+reason,ug,number,type,value,supplier
+removed_revenue_instruments,150002,00001/2024,Termo de Adesão,0.0,BANCO DO BRASIL SA
+removed_revenue_instruments,150002,00005/2024,Contrato,0.0,CAIXA ECONOMICA FEDERAL
+removed_revenue_instruments,150002,00027/2025,Acordo de Cooperação Técnica (ACT),0.0,S PROMOCOES & EVENTOS LTDA
+removed_revenue_instruments,152005,2025NE000168,Empenho,0.0,ASSOCIACAO NAC DE POS GRAD E PESQ EM EDUCACAO ANPED
+removed_revenue_instruments,150002,00020/2025,Contrato,30982.24,GLAUCIA DOS SANTOS REIS ABDALLAH
+removed_revenue_instruments,150002,00011/2025,Contrato,29615.9,MERCADO AUTENTICO LTDA
+removed_duplicates_kept_latest_inclusion,152004,2025NE000218,Empenho,3956.67,ACAZE ASSESSORIA COMERCIAL LTDA.
+removed_duplicates_kept_latest_inclusion,152004,2025NE000232,Empenho,465.0,61.496.786 SUSAN MOREIRA DA SILVA
+removed_duplicates_kept_latest_inclusion,152004,2025NE000226,Empenho,21388.0,ORZIL CONSULTORIA E TREINAMENTO LTDA
+removed_duplicates_kept_latest_inclusion,152004,2025NE000229,Empenho,2575.0,DISTRIBUIDORA RAMALHO DE PRODUTOS EM GERAL LTDA
+removed_duplicates_kept_latest_inclusion,152004,2025NE000224,Empenho,13740.0,SUPREME CAPACITACAO E TREINAMENTO LTDA
+removed_duplicates_kept_latest_inclusion,152004,2025NE000230,Empenho,1380.0,COMABEM COMERCIO DE ALIMENTOS LTDA
+removed_duplicates_kept_latest_inclusion,152004,2025NE000233,Empenho,1628.0,61.838.329 ALBINO HENRIQUES BISNETO
+removed_duplicates_kept_latest_inclusion,152004,2025NE000215,Empenho,1019.55,LUTHOR COMERCIO LTDA
+removed_duplicates_kept_latest_inclusion,152004,2025NE000217,Empenho,3922.75,ALKA DISTRIBUIDORA COMERCIO E SERVICOS LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000621,Empenho,19550.0,ALMIX COMERCIO DE SUPRIMENTOS LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000612,Empenho,11315.8,GRANDES MARCAS COMERCIO DE EQUIPAMENTOS LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000620,Empenho,3880.0,MBER COMERCIO LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000617,Empenho,1195.96,MICROFORT INFORMATICA LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000618,Empenho,187920.0,ANDRADE'S COMERCIAL DE MATERIAIS DE CONSTRUCAO LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000619,Empenho,88500.0,LICITASP DISTRIBUIDOR DE EQUIPAMENTOS SOCIEDADE UNIPESSOAL LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000614,Empenho,1043.97,LMA COMERCIO DE MATERIAIS E EQUIPAMENTOS PARA ESCRITORIO LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000616,Empenho,165091.5,REI TECH LTDA
+removed_duplicates_kept_latest_inclusion,150002,2025NE000615,Empenho,99028.0,GLPA LICITACOES LTDA
+removed_missing_supplier_id,150002,2025NE000606,Empenho,60804.29,
+removed_internal_unit_as_supplier,150002,2025NE000297,Empenho,3242.96,SUBSECRETARIA DE ASSUNTOS ADMINISTRATIVOS/MEC

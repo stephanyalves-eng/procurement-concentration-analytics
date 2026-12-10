@@ -1,0 +1,27 @@
+{
+  "windows": [
+    {
+      "year": 2023,
+      "reported_total": 326,
+      "downloaded": 326
+    },
+    {
+      "year": 2024,
+      "reported_total": 294,
+      "downloaded": 294
+    },
+    {
+      "year": 2025,
+      "reported_total": 523,
+      "downloaded": 523
+    }
+  ],
+  "extracted_at_utc": "2026-12-09T10:42:32+00:00",
+  "endpoint": "https://dadosabertos.compras.gov.br/modulo-contratos/1_consultarContratos",
+  "params": {
+    "codigoOrgao": "26000",
+    "date_field": "dataVigenciaInicial",
+    "page_size": 500
+  },
+  "total_downloaded": 1143
+}

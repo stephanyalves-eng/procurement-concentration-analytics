@@ -1,0 +1,17 @@
+{
+  "raw_records": 1143,
+  "removed_deleted_records": 0,
+  "removed_revenue_instruments": 6,
+  "removed_other_instrument_types": 0,
+  "removed_assignment_category": 0,
+  "removed_duplicates_kept_latest_inclusion": 18,
+  "removed_missing_supplier_id": 1,
+  "removed_internal_unit_as_supplier": 1,
+  "after_cleaning": 1117,
+  "zero_value_records_kept": 6,
+  "supplier_groups": 691,
+  "foreign_or_non_cnpj_groups": 2,
+  "cpf_individuals_anonymized": 0,
+  "extracted_at_utc": "2026-12-09T10:42:32+00:00",
+  "total_value_brl": 1571924801.16
+}
