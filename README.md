@@ -47,7 +47,7 @@ scripts/build_data.mjs         embeds the cleaned data into src/data/dataset.jso
 src/lib/                       pure metric functions (metrics.ts), CSV parser, types
 src/components, src/pages      React UI
 tests/                         Vitest: metrics, data invariants, UI
-docs/                          data dictionary, methodology, QA report, case study, Medium outline
+docs/                          data dictionary, methodology, QA report, case study
 assets/brand/                  official SA monogram (unmodified)
 ```
 
@@ -75,7 +75,6 @@ The committed `data/raw` and `data/processed` files are the exact inputs behind 
 - [Methodology](docs/methodology.md)
 - [QA and validation report](docs/qa-report.md)
 - [Portfolio case study](docs/case-study.md)
-- [Medium article outline](docs/medium-outline.md)
 
 ## Limits to keep in mind
 
