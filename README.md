@@ -39,6 +39,30 @@ These numbers come from `tests/reference.json` and the dashboard; they match.
 | HHI (10,000 x sum of squared shares) | 938 |
 | Groups reaching 80% of value | 13 (1.9% of groups) |
 
+## My role
+
+I defined the project and made the decisions that shaped it:
+
+- Wrote the brief: the business question, the four dashboard pages, the filters, the deliverables, and the
+  rule that no finding or test result could be invented.
+- Provided the brand identity (SA Design System 2.0 and monogram).
+- Chose the Ministry of Education as the buyer to analyze.
+- Approved the work phase by phase, including how the data would be scoped and duplicates handled.
+- Reviewed the interface and asked for changes, such as the layout redesign and removing a repeated header.
+- Decided what to publish and under which license.
+
+## How AI was used
+
+I built this project with Claude (Anthropic), working as a coding assistant under my direction. Claude wrote
+the data pipeline, the metric library, the dashboard, the tests, the documentation, and the cover images and
+GIFs, and it proposed the cleaning rules and design changes that I approved.
+
+AI output can be wrong, so the project includes checks that anyone can rerun: a separate Python script
+recalculates the metrics with exact fractions and the dashboard library is tested against it, and the
+44 automated tests cover metrics, data invariants and the interface. Claude also wrote those checks, so they
+are not an independent human audit. The reference script reads the same cleaned file, so it does not validate
+the cleaning rules or the source data. The [QA report](docs/qa-report.md) lists what was not tested.
+
 ## Repository layout
 
 ```
