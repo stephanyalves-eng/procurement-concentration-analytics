@@ -15,6 +15,12 @@ formulas, and tests against an independent reference calculation.
 - **Design:** SA Design System 2.0 (official monogram, color tokens, Newsreader / IBM Plex).
 - **Language:** American English.
 
+## The project in 20 seconds
+
+[![Animated summary: 691 supplier groups, five hold 60.8% of the value, HHI 938, 731 without IT and telecom](docs/media/summary-20s.gif)](docs/media/summary-20s.mp4)
+
+Silent, with captions. [Open the MP4](docs/media/summary-20s.mp4).
+
 ## What the dashboard shows
 
 | Page | Contents |
