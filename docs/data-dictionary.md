@@ -16,7 +16,7 @@ contracts module. Currency: Brazilian reais (BRL), nominal, not inflation-adjust
 | supplier_group_id | text | First 8 digits of the CNPJ (company root). Foreign registrations keep their full identifier. |
 | supplier_name | text | Registered supplier name for this row. |
 | supplier_group_name | text | Name of the group member with the largest contracted value. |
-| contracted_value_brl | decimal | `valorGlobal`: contracted value at signature, in BRL. Not payments. |
+| contracted_value_brl | decimal | `valorGlobal`: recorded contracted value in nominal BRL. Payment data is outside the dataset. |
 | value_missing_or_zero | 0/1 | 1 when the source value is zero or missing. Kept in counts, adds 0 to value. |
 
 Not used: `valorAcumulado` (empty in 65% of raw rows, double counts amendments), `codigoSubcategoria` (88% empty).

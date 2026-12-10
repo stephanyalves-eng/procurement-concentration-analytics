@@ -88,10 +88,10 @@ export function Governance({ rows, c }: { rows: Row[]; c: Concentration }) {
 
       <Panel title="What these figures cannot tell you">
         <div className="prose"><ul>
-          <li><b>Contracted value is not payment.</b> Signed value at signature. Cancellations, partial execution and payment timing are not observed.</li>
+          <li><b>Recorded contracted value.</b> The dataset reports <i>valorGlobal</i>. It provides no payment, cancellation or partial-execution history.</li>
           <li><b>Commitment notes and contracts are mixed.</b> Most records are commitment notes (empenhos), which can be small and recurring. Instrument counts therefore are not a count of separate sourcing events.</li>
-          <li><b>Supplier groups are a lower bound.</b> Grouping uses the CNPJ root. Companies under common ownership with different roots are separate groups.</li>
-          <li><b>Year means term start.</b> Multi-year contracts are counted once, in the start year, at their full signed value.</li>
+          <li><b>Supplier grouping uses the CNPJ root.</b> A common owner may control companies with separate roots. Consolidation could raise HHI and Top N shares and reduce the group count.</li>
+          <li><b>Year means term start.</b> Each multi-year contract contributes its full recorded value once, in its start year.</li>
           <li><b>HHI thresholds do not transfer.</b> The 1,000 and 1,800 bands in the U.S. Merger Guidelines concern competition in a market. They are not procurement risk limits, and this dashboard does not apply them.</li>
           <li><b>Scope.</b> One ministry, 2023 to 2025, as published. Other agencies, and contracts not published to Compras.gov.br, are out of scope.</li>
           <li><b>Concentration is not a finding.</b> A concentrated supplier base can reflect specialized needs or framework arrangements. It signals where to look, not what is wrong.</li>

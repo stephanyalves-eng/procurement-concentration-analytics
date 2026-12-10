@@ -15,7 +15,7 @@ Ministry of Education's contracted value across suppliers, and which measure sho
 - Pulled 2026-12-09: 1,143 records, equal to what the API reported for each year.
 - Cleaned to 1,117 instruments: 6 revenue instruments, 18 exact duplicates, 1 without a supplier ID and 1
   internal government unit recorded as a supplier were removed. Every removal is logged.
-- Value is contracted value at signature (`valorGlobal`), in nominal reais. It is not payments.
+- The analysis uses recorded contracted value (`valorGlobal`), in nominal reais.
 - Suppliers are grouped by CNPJ root: 691 groups.
 
 ## Method
@@ -59,7 +59,7 @@ companies. That is public background knowledge and is not a field in the data.
 
 - Payments, price, quality, delivery or legality. Contracted value is not payment.
 - Whether concentration is a problem. Specialized IT services or framework arrangements can explain it.
-- Ownership links beyond a shared CNPJ root, so concentration is a lower bound.
+- Ownership links beyond a shared CNPJ root. Consolidating commonly owned suppliers can raise HHI and Top N shares and reduce the group count.
 - Anything about other ministries or years, or contracts not published to Compras.gov.br.
 - Small categories (Works n=3) and modalities (Competitive bidding n=2) have unstable HHI.
 

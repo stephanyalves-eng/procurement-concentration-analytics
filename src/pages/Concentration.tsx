@@ -25,7 +25,7 @@ export function Concentration({ rows, c }: { rows: Row[]; c: Conc }) {
       <div className="page-head">
         
         <h1>Who holds the contracted value?</h1>
-        <p>Supplier groups are CNPJ roots, so branches of one company count once. Corporate groups with different roots stay separate, which makes every figure here a lower bound.</p>
+        <p>Branches sharing a CNPJ root count as one supplier group. Companies under common ownership can have separate roots. Consolidating them could raise HHI and Top N shares and reduce the group count.</p>
       </div>
 
       <Panel title="Cumulative share of contracted value by supplier group"
