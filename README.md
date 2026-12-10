@@ -86,4 +86,6 @@ are not applied. One ministry and three years only. See [methodology](docs/metho
 
 ## License
 
-No license has been chosen yet, so all rights are reserved by default. Source data is public information published by the Brazilian government.
+Code and documentation are released under the [MIT License](LICENSE). Two exceptions: the SA monogram in
+`assets/brand/` is a personal brand mark and is not covered, and the source data is public information
+published by the Brazilian government on Compras.gov.br.
