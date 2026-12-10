@@ -1,0 +1,50 @@
+{
+  "duration_s": 71.728,
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "scenes": [
+    {
+      "id": "problem",
+      "start": 0.0,
+      "end": 8.086
+    },
+    {
+      "id": "data",
+      "start": 8.086,
+      "end": 18.105
+    },
+    {
+      "id": "method",
+      "start": 18.105,
+      "end": 26.981
+    },
+    {
+      "id": "demo",
+      "start": 26.981,
+      "end": 32.99
+    },
+    {
+      "id": "findings",
+      "start": 32.99,
+      "end": 47.148
+    },
+    {
+      "id": "category",
+      "start": 47.148,
+      "end": 58.631
+    },
+    {
+      "id": "limits",
+      "start": 58.631,
+      "end": 65.098
+    },
+    {
+      "id": "close",
+      "start": 65.098,
+      "end": 71.728
+    }
+  ]
+}

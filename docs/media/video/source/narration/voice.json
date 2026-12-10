@@ -1,0 +1,7 @@
+{
+  "provider": "ElevenLabs",
+  "voice": "Stephany's clone",
+  "model_id": "eleven_multilingual_v2",
+  "takes": "one continuous take",
+  "word_timestamps": "ElevenLabs Scribe (eleven_scribe_v1) on the same take"
+}

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en-US">
+<meta charset="utf-8">
+<style>
+:root{--forest:#06402B;--sage:#8FAF9E;--ivory:#F6F3E8;--bronze:#C97A3A;--paper:#FBF9F4;--stone:#E7E2D9;
+  --ink:#2B2F2E;--muted:#4F615A;--bronzet:#8A4A1C;--line:#6F857A}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1920px;height:1080px;overflow:hidden;background:var(--ivory);color:var(--ink);
+  font-family:"IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
+.layer{position:absolute;inset:0;overflow:hidden;background:var(--ivory)}
+.world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.a{position:absolute}
+h1,h2,.num{font-family:Newsreader,serif;font-weight:400;color:var(--forest);letter-spacing:-.01em}
+h1{font-size:92px;line-height:1.05}
+h2{font-size:54px;line-height:1.1}
+.mono{font-family:"IBM Plex Mono",monospace}
+.kick{font:500 21px "IBM Plex Mono",monospace;letter-spacing:.2em;color:var(--bronzet);text-transform:uppercase}
+.card{position:absolute;background:var(--paper);border:1.5px solid var(--stone);border-radius:22px;padding:34px 38px}
+.card.dark{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+.card.dark .num,.card.dark h2{color:var(--paper)}
+.card.dark .lab{color:#C5D3CB}
+.card.dark .tag{color:#fff;border-color:var(--bronze)}
+.num{font-size:104px;line-height:1;white-space:nowrap}
+.lab{font-size:25px;line-height:1.4;color:var(--muted);margin-top:12px}
+.tag{display:inline-block;font:500 17px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
+  border:1.5px solid var(--line);border-radius:30px;padding:6px 16px;color:var(--muted)}
+.tag.hot{border-color:var(--bronze);color:var(--bronzet)}
+.ring{box-shadow:0 0 0 5px var(--bronze),0 18px 50px rgba(6,64,43,.18)}
+svg text{font-family:"IBM Plex Sans",sans-serif}
+svg .m{font-family:"IBM Plex Mono",monospace}
+svg .s{font-family:Newsreader,serif}
+#head{position:absolute;left:0;top:0;width:1920px;height:128px;background:var(--ivory);border-bottom:1.5px solid var(--stone)}
+#head img{position:absolute;left:96px;top:40px;height:50px;width:auto}
+#head .p{position:absolute;left:200px;top:38px;font:600 24px "IBM Plex Sans";color:var(--forest)}
+#head .s{position:absolute;left:200px;top:76px;font:400 15px "IBM Plex Mono";letter-spacing:.18em;color:var(--muted)}
+#head .c{position:absolute;right:96px;top:46px}
+#cap{position:absolute;left:0;top:930px;width:1920px;height:150px;background:var(--paper);border-top:1.5px solid var(--stone);
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+#cap div{font:500 38px/1.38 "IBM Plex Sans";color:var(--forest);white-space:nowrap}
+#cap span{display:inline-block;padding:0 7px;border-radius:9px}
+#cap span.h{font-weight:600;color:var(--bronzet)}
+#cap span.on{background:var(--bronze);color:#fff}
+#bar{position:absolute;left:0;top:1074px;height:6px;background:var(--bronze)}
+</style>
+<body>
+<div id="stage"></div>
+<div id="head">
+  <img src="../../../../assets/brand/sa-monogram-c2-forest.svg" alt="">
+  <div class="p">Public Procurement Concentration Analytics</div><div class="s">SIGNAL &amp; STRUCTURE</div>
+  <div class="c"><span class="tag hot">Real public data · Compras.gov.br</span></div>
+</div>
+<div id="cap"></div>
+<div id="bar"></div>
+<script>
+"use strict";
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2; };
+const prog = (t, t0, d = .6) => ease((t - t0) / d);
+const pct = (v, sign = true, dp = 1) => (v < 0 ? "−" : sign ? "+" : "") + Math.abs(v * 100).toFixed(dp) + "%";
+const int = (v) => Math.round(v).toLocaleString("en-US");
+let D, F, scenes, root;
+
+function el(parent, html, style = "", cls = "a") {
+  const e = document.createElement("div");
+  e.className = cls; e.innerHTML = html; e.style.cssText = style; parent.appendChild(e);
+  return e;
+}
+const box = (x, y, w, h) => `left:${x}px;top:${y}px;width:${w}px;` + (h ? `height:${h}px;` : "");
+const svg = (w, h, inner) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+
+/* scene helpers ------------------------------------------------------------ */
+function scene(S) {
+  const layer = el(root, "", "", "layer");
+  const world = el(layer, "", "", "world");
+  const ups = [];
+  let keys = [[0, 960, 530, 1]];
+  const rel = S.words.map((w) => ({ ...w, k: w.w.toLowerCase().replace(/[^a-z0-9$%&]/g, ""), t0: w.t0 - S.start, t1: w.t1 - S.start }));
+  const api = {
+    heads: [],
+    S, layer, world, dur: S.end - S.start,
+    /* time, relative to the scene, at which a phrase of the narration starts */
+    at(phrase) {
+      const p = phrase.toLowerCase().split(" ").map((w) => w.replace(/[^a-z0-9$%&]/g, ""));
+      const i = rel.findIndex((_, n) => p.every((w, k) => rel[n + k]?.k === w));
+      if (i < 0) throw new Error(`"${phrase}" is not narrated in scene ${S.id}`);
+      return rel[i].t0;
+    },
+    add(html, style, cls) { return el(world, html, style, cls); },
+    on(fn) { ups.push(fn); },
+    /* fade and rise in at t0 */
+    show(e, t0, dy = 26, d = .55) {
+      ups.push((t) => { const p = prog(t, t0, d); e.style.opacity = p; e.style.translate = `0 ${(1 - p) * dy}px`; });
+      return e;
+    },
+    /* bronze ring while the datum is being talked about */
+    focus(e, t0, t1 = 1e9) { ups.push((t) => e.classList.toggle("ring", t >= t0 && t < t1)); return e; },
+    /* camera: [time, centre x, centre y, zoom] */
+    cam(list) { keys = list; },
+    update(t) {
+      let i = 0;
+      while (i < keys.length - 1 && t >= keys[i + 1][0]) i++;
+      const a = keys[i], b = keys[i + 1];
+      let [, cx, cy, z] = a;
+      if (b) {
+        const move = Math.min(.9, b[0] - a[0]);           // hold, then travel and land on time b
+        const p = ease((t - (b[0] - move)) / move);
+        cx += (b[1] - cx) * p; cy += (b[2] - cy) * p; z *= (b[3] / z) ** p;
+      }
+      z *= 1 + .012 * clamp(t / this.dur);                // slow push so the frame never freezes
+      world.style.transform = `translate(${960 - cx * z}px,${530 - cy * z}px) scale(${z})`;
+      ups.forEach((f) => f(t));
+      // titles step aside while the camera is close, so they are never cut by the header
+      const away = clamp((z - 1.05) / .09);
+      this.heads.forEach((e) => (e.style.opacity = Math.min(+(e.style.opacity || 1), 1 - away)));
+    },
+  };
+  return api;
+}
+function title(s, kicker, text, t0 = .1) {
+  const k = s.show(s.add(`<div class="kick">${kicker}</div>`, box(96, 166, 900)), t0);
+  const h = s.show(s.add(`<h2>${text}</h2>`, box(96, 204, 1728)), t0 + .1);
+  s.heads.push(k, h);
+  return h;
+}
+function count(s, e, to, t0, fmt, d = 1) { s.on((t) => { e.textContent = fmt(to * prog(t, t0, d)); }); }
+
+const MARK = "../../../../assets/brand/sa-monogram-c2-forest.svg";
+const mn = (v) => "R$ " + (v / 1e6).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "M";
+const dec = (v) => (v * 100).toFixed(1) + "%";
+const dotGrid = (n, cols, gap, r) => Array.from({ length: n }, (_, i) =>
+  `<circle cx="${r + 2 + (i % cols) * gap}" cy="${r + 2 + Math.floor(i / cols) * gap}" r="${r}" fill="#8FAF9E"/>`).join("");
+
+/* Pareto curve from the data, log x axis like the dashboard */
+function pareto(w, h, id) {
+  const c = F.full.curve, n = c.length;
+  const x = (i) => 80 + (w - 110) * Math.log(i) / Math.log(n), y = (q) => h - 56 - (h - 90) * q;
+  let g = [0, .2, .4, .6, .8, 1].map((q) => `<line x1="80" x2="${w - 30}" y1="${y(q)}" y2="${y(q)}" stroke="#E7E2D9"/><text class="m" x="66" y="${y(q) + 7}" text-anchor="end" font-size="20" fill="#4F615A">${q * 100}%</text>`).join("");
+  g += [1, 10, 100, n].map((i) => `<text class="m" x="${x(i)}" y="${h - 22}" text-anchor="middle" font-size="20" fill="#4F615A">${i}</text>`).join("");
+  g += `<line x1="80" x2="${w - 30}" y1="${y(.8)}" y2="${y(.8)}" stroke="#C97A3A" stroke-width="3" stroke-dasharray="10 8"/>`;
+  g += `<clipPath id="${id}"><rect x="0" y="0" width="0" height="${h}"/></clipPath>`;
+  g += `<polyline clip-path="url(#${id})" points="${c.map((q, i) => x(i + 1) + "," + y(q)).join(" ")}" fill="none" stroke="#06402B" stroke-width="6" stroke-linejoin="round"/>`;
+  g += `<g class="mk"><circle cx="${x(F.full.core)}" cy="${y(c[F.full.core - 1])}" r="14" fill="#C97A3A"/><text class="s" x="${x(F.full.core) + 26}" y="${y(c[F.full.core - 1]) + 46}" font-size="40" fill="#8A4A1C">${F.full.core} groups reach 80%</text></g>`;
+  return { html: svg(w, h, g), mx: x(F.full.core), my: y(.8) };
+}
+function drawCurve(s, e, w, t0, d, tm) {
+  const r = e.querySelector("clipPath rect"), m = e.querySelector(".mk");
+  s.on((t) => { r.setAttribute("width", w * prog(t, t0, d)); m.style.opacity = prog(t, tm, .35); });
+}
+
+const BUILD = {
+  problem(s) {
+    const th = s.at("hundreds of suppliers"), tf = s.at("a handful"), to = s.at("One percentage");
+    title(s, "The problem", "How concentrated is public purchasing?", 0);
+    const g = s.add(`<div class="tag">Supplier groups, one dot each</div><div style="margin-top:26px">${svg(1020, 480, dotGrid(F.full.groups, 38, 26.6, 9))}</div>`, box(96, 300, 1096, 590), "card");
+    const dots = [...g.querySelectorAll("circle")];
+    s.on((t) => dots.forEach((d, i) => {
+      d.style.opacity = prog(t, .3 + (i / dots.length) * 1.6, .25);
+      const top = i < 5 ? prog(t, tf + i * .09, .3) : 0;
+      d.setAttribute("fill", top > .5 ? "#C97A3A" : "#8FAF9E");
+      d.setAttribute("r", 9 + 8 * top);
+    }));
+    const q = s.add(`<div class="tag hot">One percentage</div><div class="num" style="font-size:230px;margin-top:50px;color:var(--bronze)">?%</div><div class="lab" style="font-size:30px">"Our top suppliers hold this much" does not say who, how many, or how uneven.</div>`, box(1224, 300, 600, 590), "card");
+    s.show(g, .2); s.show(q, to - .25); s.focus(g, tf, to); s.focus(q, to);
+    s.cam([[0, 960, 530, 1], [th, 800, 590, 1.12], [tf, 520, 500, 1.55], [to, 1250, 565, 1.18]]);
+  },
+
+  data(s) {
+    const t3 = s.at("three years"), ti = s.at("1,117 instruments"), tp = s.at("public data");
+    title(s, "The data", "Ministry of Education contracting, 2023 to 2025");
+    const max = F.years["2025"];
+    const bars = Object.entries(F.years).map(([y, v], i) => {
+      const hh = 330 * v / max;
+      return `<g><rect class="b" data-h="${hh}" x="${60 + i * 270}" y="400" width="190" height="0" rx="12" fill="${y === "2025" ? "#06402B" : "#8FAF9E"}"/><text class="s v" x="${155 + i * 270}" y="${400 - hh - 16}" text-anchor="middle" font-size="40" fill="#06402B" opacity="0">${mn(v)}</text><text class="m" x="${155 + i * 270}" y="448" text-anchor="middle" font-size="28" fill="#4F615A">${y}</text></g>`;
+    }).join("");
+    const ch = s.add(`<div class="tag">Contracted value by year</div><div style="margin-top:24px">${svg(840, 460, bars)}</div>`, box(96, 300, 916, 590), "card");
+    const big = s.add(`<div class="num" style="font-size:176px">0</div><div class="lab" style="font-size:30px">procurement instruments after cleaning</div>`, box(1044, 300, 780, 300), "card dark");
+    const src = s.add(`<span class="tag hot">Real public data</span><div class="num" style="font-size:62px;margin-top:30px">Compras.gov.br</div><div class="lab">${mn(F.full.total)} contracted at signature</div>`, box(1044, 630, 780, 260), "card");
+    s.show(ch, .3); s.show(big, ti - .4); s.show(src, tp - .35);
+    s.focus(ch, t3, ti); s.focus(big, ti, tp); s.focus(src, tp);
+    count(s, big.querySelector(".num"), F.full.instruments, Math.max(.2, ti - 1), int, 1);
+    s.on((t) => ch.querySelectorAll("g").forEach((g, i) => {
+      const b = g.querySelector(".b"), p = prog(t, t3 + i * .3, .6), hh = b.dataset.h * p;
+      b.setAttribute("height", hh); b.setAttribute("y", 400 - hh);
+      g.querySelector(".v").setAttribute("opacity", p);
+    }));
+    s.cam([[0, 960, 530, 1], [t3, 760, 585, 1.2], [ti, 1230, 500, 1.35], [tp, 1230, 640, 1.35], [s.dur - .1, 960, 535, 1.02]]);
+  },
+
+  method(s) {
+    const tr = s.at("company root"), t1 = s.at("top shares"), t2 = s.at("Pareto curve"), t3 = s.at("Herfindahl-Hirschman Index");
+    title(s, "The method", "One supplier group, three measures");
+    let g = "";
+    ["branch /0001", "branch /0002", "branch /0007"].forEach((b, i) => {
+      g += `<g class="br"><rect x="20" y="${i * 92 + 8}" width="360" height="70" rx="14" fill="#E7E2D9"/><text class="m" x="42" y="${i * 92 + 52}" font-size="26" fill="#2B2F2E">12.345.678${b.slice(7)}</text></g><path class="ln" d="M380 ${i * 92 + 43} C 520 ${i * 92 + 43}, 520 135, 660 135" fill="none" stroke="#6F857A" stroke-width="4"/>`;
+    });
+    g += `<g class="grp"><rect x="660" y="85" width="460" height="100" rx="18" fill="#06402B"/><text class="s" x="890" y="148" text-anchor="middle" font-size="38" fill="#FBF9F4">One supplier group</text></g>`;
+    const grp = s.add(`<div class="tag">Grouped by the first 8 digits of the CNPJ (illustration)</div><div style="margin-top:20px">${svg(1140, 276, g)}</div>`, box(360, 290, 1200, 380), "card");
+    s.show(grp, .1); s.focus(grp, tr, t1);
+    s.on((t) => {
+      grp.querySelectorAll(".ln").forEach((l, i) => { const len = l.getTotalLength(); l.style.strokeDasharray = len; l.style.strokeDashoffset = len * (1 - prog(t, tr + i * .15, .5)); });
+      grp.querySelector(".grp").style.opacity = prog(t, tr + .5, .4);
+    });
+    const mini = pareto(470, 190, "p0");
+    const items = [
+      ["Top shares", `<div class="num" style="font-size:86px">Top 5 · 10</div><div class="lab">share of value held by the largest groups</div>`, t1],
+      ["Pareto curve", `<div style="margin:-6px 0 0 -14px">${mini.html.replace(/<g class="mk">.*<\/g>/, "")}</div>`, t2],
+      ["Herfindahl-Hirschman Index", `<div class="num" style="font-size:64px">10,000 × Σ s²</div><div class="lab">s is each group's share of the value</div>`, t3],
+    ];
+    items.forEach(([h, body, at], i) => {
+      const c = s.add(`<div class="tag hot">${h}</div><div style="margin-top:20px">${body}</div>`, box(96 + i * 584, 700, 560, 214), "card");
+      c.style.padding = "22px 30px";
+      if (i === 1) { c.querySelector("svg").setAttribute("width", 400); c.querySelector("svg").setAttribute("height", 150); c.querySelector("clipPath rect").setAttribute("width", 470); }
+      s.show(c, at - .3); s.focus(c, at, i < 2 ? items[i + 1][2] : 1e9);
+    });
+    s.cam([[0, 960, 530, 1], [tr, 960, 480, 1.28], [t1, 700, 640, 1.2], [t2, 960, 640, 1.25], [t3, 1220, 640, 1.2], [s.dur - .1, 960, 540, 1.02]]);
+  },
+
+  demo(s) {
+    const tf = s.at("filters"), ty = s.at("year"), tc = s.at("category"), tm = s.at("procurement modality");
+    const x = 320, y = 150, k = 1280 / 1280;           // 1280 x 720 CSS px, captured at 2x
+    const frame = s.add("", box(x, y + 20, 1280, 720) + "box-shadow:0 24px 70px rgba(6,64,43,.22)");
+    const R = D.rects;
+    const states = [["full", 0], ["year", ty + .2], ["full", tc - .35], ["category", tc + .15], ["modality", tm + .15]];
+    const imgs = states.map(([name]) => el(frame, `<img src="shots/${name}.png" style="display:block;width:1280px;height:720px">`, "left:0;top:0"));
+    const mid = (r) => [x + (r[0] + r[2] / 2) * k, y + 20 + (r[1] + r[3] / 2) * k];
+    const path = [[0, [1100, 640]], [tf, [700, 420]], [ty + .2, mid(R.full.y2025)], [tc - .35, mid(R.year.y2025)], [tc + .15, mid(R.full.category)], [tm + .15, mid(R.category.modality)]];
+    const cur = s.add(`<svg width="46" height="60" viewBox="0 0 23 30"><path d="M2 2 L2 24 L8 19 L12 28 L17 26 L13 17 L21 17 Z" fill="#2B2F2E" stroke="#fff" stroke-width="1.8"/></svg>`, "left:0;top:0");
+    const click = s.add("", "left:0;top:0;width:70px;height:70px;border-radius:40px;border:5px solid var(--bronze)");
+    s.on((t) => {
+      let on = 0;
+      states.forEach(([, at], i) => { if (t >= at) on = i; });
+      imgs.forEach((im, i) => (im.style.visibility = i === on ? "visible" : "hidden"));
+      let i = 0;
+      while (i < path.length - 1 && t >= path[i + 1][0]) i++;
+      let [cx, cy] = path[i][1];
+      const n = path[i + 1];
+      if (n) { const d = Math.min(.55, n[0] - path[i][0]), p = ease((t - (n[0] - d)) / d); cx += (n[1][0] - cx) * p; cy += (n[1][1] - cy) * p; }
+      cur.style.transform = `translate(${cx}px,${cy}px)`;
+      const hit = states.slice(1).map((st) => st[1]).find((at) => t >= at && t < at + .35);
+      click.style.opacity = hit === undefined ? 0 : 1 - (t - hit) / .35;
+      if (hit !== undefined) click.style.transform = `translate(${cx - 35}px,${cy - 35}px) scale(${.5 + (t - hit) * 2.2})`;
+    });
+    const fy = y + 20 + 103;
+    s.cam([[0, 960, 530, 1], [tf, 760, fy + 150, 1.5], [ty + .2, 660, fy + 150, 1.75], [tc + .15, 760, fy + 190, 1.75], [tm + .15, 900, fy + 190, 1.7], [s.dur - .1, 960, 530, 1.02]]);
+  },
+
+  findings(s) {
+    const t9 = s.at("938"), t5 = s.at("five supplier groups"), tv = s.at("60.8%"), t13 = s.at("13 of 691"), t8 = s.at("80%");
+    const h = title(s, "Finding 1", "The index looks spread out");
+    const a = s.add(`<div class="tag">Herfindahl-Hirschman Index</div><div class="num" style="font-size:330px;margin-top:40px">0</div><div class="lab" style="font-size:34px">about the same as ${(10000 / F.full.hhi).toFixed(1)} suppliers of equal size</div>`, box(520, 300, 880, 590), "card");
+    count(s, a.querySelector(".num"), F.full.hhi, t9 - 1, int, 1);
+    s.show(a, .1); s.focus(a, t9, t5);
+    const segs = [[F.full.top5, "#06402B", "5 largest groups"], [F.full.top10 - F.full.top5, "#8FAF9E", "groups 6 to 10"], [1 - F.full.top10, "#E7E2D9", `the other ${F.full.groups - 10}`]];
+    let acc = 0;
+    const rects = segs.map(([v, c], i) => { const r = `<rect class="sg" data-w="${1660 * v}" x="${1660 * acc}" y="0" height="120" width="0" fill="${c}"/>`; acc += v; return r; }).join("");
+    const b = s.add(`<div class="tag">Share of contracted value</div><div style="margin-top:20px">${svg(1660, 120, rects)}</div><div style="display:flex;gap:70px;margin-top:6px"><div><div class="num" style="color:var(--bronze)">0%</div><div class="lab">held by the 5 largest groups</div></div></div>`, box(96, 300, 1728, 380), "card");
+    s.show(b, t5 - .35); s.focus(b, t5, t13);
+    count(s, b.querySelector(".num"), F.full.top5 * 100, tv - .9, (v) => v.toFixed(1) + "%", .9);
+    s.on((t) => b.querySelectorAll(".sg").forEach((r, i) => r.setAttribute("width", r.dataset.w * prog(t, t5 - .1 + i * .25, .5))));
+    const cur = pareto(1100, 520, "p1");
+    const p = s.add(`<div class="tag">Pareto curve, groups ranked by value (log scale)</div><div style="margin-top:16px">${cur.html}</div>`, box(96, 300, 1180, 600), "card");
+    const n = s.add(`<div class="num" style="font-size:230px">${F.full.core}</div><div class="lab" style="font-size:34px">of ${F.full.groups} supplier groups reach 80% of the value</div><div class="num" style="font-size:80px;margin-top:40px;color:var(--bronze)">${dec(F.full.core / F.full.groups)}</div><div class="lab">of all groups</div>`, box(1306, 300, 518, 600), "card dark");
+    s.show(p, t13 - .5); s.show(n, t13 - .15); s.focus(n, t13, t8); s.focus(p, t8);
+    drawCurve(s, p, 1100, t13 - .35, 1.3, t8 - .35);
+    s.on((t) => {
+      const o1 = 1 - prog(t, t5 - .55, .35), o2 = 1 - prog(t, t13 - .65, .3);
+      a.style.opacity = Math.min(+a.style.opacity, o1);
+      b.style.opacity = Math.min(+b.style.opacity, o2);
+      h.querySelector("h2").textContent = t < t5 - .4 ? "The index looks spread out" : "The top of the list says otherwise";
+    });
+    s.cam([[0, 960, 530, 1], [t9, 960, 545, 1.24], [t5, 960, 530, 1], [tv, 640, 540, 1.28], [t13, 1260, 580, 1.2], [t8 + .15, 740, 520, 1.25], [s.dur - .1, 960, 540, 1.02]]);
+  },
+
+  category(s) {
+    const ti = s.at("IT and telecom"), t7 = s.at("731"), ty = s.at("2025"), tf = s.at("four contracts"), tp = s.at("71%");
+    const h = title(s, "Finding 2", "One category moves the index");
+    const a = s.add(`<div class="tag">HHI, all categories</div><div class="num" style="font-size:250px;margin-top:50px">${int(F.full.hhi)}</div><div class="lab">${F.full.instruments.toLocaleString("en-US")} instruments</div>`, box(96, 300, 600, 590), "card");
+    const mid = s.add(`<div class="tag hot">Removed: IT and telecom</div><div class="num" style="font-size:120px;margin-top:90px;color:var(--bronze)">${dec(F.itShare)}</div><div class="lab">of the contracted value, in ${F.full.instruments - F.noIT.instruments} instruments</div>`, box(728, 300, 464, 590), "card");
+    const b = s.add(`<div class="tag">HHI without it</div><div class="num" style="font-size:250px;margin-top:50px">${int(F.full.hhi)}</div><div class="lab">${F.noIT.instruments.toLocaleString("en-US")} instruments</div>`, box(1224, 300, 600, 590), "card dark");
+    s.show(a, .1); s.show(mid, ti - .3); s.show(b, ti + .4); s.focus(mid, ti, t7 - .3); s.focus(b, t7 - .3, ty);
+    const bn = b.querySelector(".num");
+    s.on((t) => (bn.textContent = int(F.full.hhi + (F.noIT.hhi - F.full.hhi) * prog(t, t7 - .9, .9))));
+    const total = F.years["2025"], colors = ["#06402B", "#376C8C", "#705477", "#C97A3A"];
+    let acc = 0;
+    const segs = F.big.map((c, i) => { const w = 1660 * c.value / total, r = `<g class="sg"><rect x="${1660 * acc}" y="0" width="${w - 4}" height="150" fill="${colors[i]}"/><text x="${1660 * acc + w / 2}" y="70" text-anchor="middle" font-size="28" fill="#fff">${c.name}</text><text class="m" x="${1660 * acc + w / 2}" y="112" text-anchor="middle" font-size="24" fill="#fff">${mn(c.value)}</text></g>`; acc += c.value / total; return r; }).join("");
+    const rest = `<rect x="${1660 * acc}" y="0" width="${1660 * (1 - acc)}" height="150" fill="#E7E2D9"/><text x="${1660 * (acc + (1 - acc) / 2)}" y="86" text-anchor="middle" font-size="26" fill="#2B2F2E">all other 2025</text>`;
+    const c = s.add(`<div class="tag">2025 contracted value: ${mn(total)}</div><div style="margin-top:30px">${svg(1660, 150, rest + segs)}</div><div style="display:flex;align-items:baseline;gap:30px;margin-top:40px"><div class="num" style="font-size:170px;color:var(--bronze)">0%</div><div class="lab" style="font-size:34px">of the year's value sits in four contracts</div></div>`, box(96, 300, 1728, 590), "card");
+    s.show(c, ty - .35); s.focus(c, tf);
+    count(s, c.querySelector(".num"), F.bigShare * 100, tp - .8, (v) => Math.round(v) + "%", .8);
+    s.on((t) => {
+      const o = 1 - prog(t, ty - .55, .35);
+      [a, mid, b].forEach((e) => (e.style.opacity = Math.min(+e.style.opacity, o)));
+      c.querySelectorAll(".sg").forEach((g, i) => (g.style.opacity = prog(t, tf + i * .22, .3)));
+      h.querySelector("h2").textContent = t < ty - .4 ? "One category moves the index" : "Four contracts drive 2025";
+    });
+    s.cam([[0, 960, 530, 1], [ti, 960, 560, 1.18], [t7, 1380, 570, 1.3], [ty, 960, 530, 1], [tf + .3, 900, 500, 1.12], [tp, 640, 640, 1.35], [s.dur - .1, 960, 540, 1.02]]);
+  },
+
+  limits(s) {
+    const tc = s.at("contracted values"), tp = s.at("payments"), tl = s.at("where to look closer");
+    title(s, "Interpretation", "What the numbers can and cannot say");
+    const a = s.add(`<span class="tag">Measured</span><h2 style="font-size:70px;margin-top:40px">Contracted value</h2><div class="lab" style="font-size:30px">the amount agreed at signature</div>`, box(96, 300, 848, 300), "card");
+    const b = s.add(`<span class="tag hot">Not in this dataset</span><h2 style="font-size:70px;margin-top:40px">Payments</h2><div class="lab" style="font-size:30px">nor price, quality or delivery performance</div>`, box(976, 300, 848, 300), "card");
+    const c = s.add(`<h2 style="font-size:62px">Concentration is a reason to look closer</h2><div class="lab" style="font-size:30px">IT and telecom · the four 2025 contracts · the ${F.full.core} groups behind 80%</div>`, box(96, 640, 1728, 250), "card dark");
+    s.show(a, .15); s.show(b, .45); s.show(c, tl - .8); s.focus(a, tc, tp); s.focus(b, tp, tl); s.focus(c, tl);
+    s.cam([[0, 960, 530, 1], [tc, 700, 500, 1.2], [tp, 1220, 500, 1.2], [tl, 960, 640, 1.1]]);
+  },
+
+  close(s) {
+    const tp = s.at("Public Procurement"), tss = s.at("Signal");
+    s.add(`<img src="${MARK}" style="height:150px;width:auto;display:block;margin:0 auto">`, box(0, 200, 1920));
+    s.show(s.add(`<h1 style="text-align:center;font-size:78px">Public Procurement Concentration Analytics</h1>`, box(0, 420, 1920)), tp - .2);
+    s.show(s.add(`<div style="text-align:center;font:italic 56px Newsreader;color:var(--bronzet)">Signal &amp; Structure</div>`, box(0, 550, 1920)), tss - .1);
+    s.show(s.add(`<div style="text-align:center"><span class="tag hot">Real public data · Compras.gov.br · 2023 to 2025</span></div>`, box(0, 680, 1920)), tss + .3);
+    s.show(s.add(`<div class="mono" style="text-align:center;font-size:26px;color:var(--muted)">github.com/stephanyalves-eng/procurement-concentration-analytics</div>`, box(0, 790, 1920)), tss + .5);
+    s.cam([[0, 960, 530, 1.07], [tss, 960, 530, 1]]);
+  },
+};
+
+/* player ------------------------------------------------------------------- */
+window.init = (data) => {
+  D = data; F = data.facts; root = document.getElementById("stage");
+  scenes = D.scenes.map((S) => { const s = scene(S); BUILD[S.id](s); return s; });
+};
+
+window.render = (T, captions = true) => {
+  let i = scenes.findIndex((s) => s.S.end > T);
+  if (i < 0) i = scenes.length - 1;
+  const mix = i > 0 ? clamp((T - scenes[i].S.start) / D.xfade) : 1;
+  scenes.forEach((s, k) => {
+    const visible = k === i || (k === i - 1 && mix < 1);
+    s.layer.style.display = visible ? "block" : "none";
+    if (!visible) return;
+    s.layer.style.opacity = k === i ? ease(mix) : 1;
+    s.update(T - s.S.start);
+  });
+  const cap = document.getElementById("cap");
+  const sub = captions && D.subs.find((c) => T >= c.start - .05 && T <= c.end);
+  cap.style.display = captions ? "flex" : "none";
+  cap.innerHTML = !sub ? "" : sub.lines.map((line) => "<div>" + line.map((w) => {
+    // a highlighted phrase lights up as a whole while any of its words is being said
+    const group = w.hot >= 0 ? line.filter((x) => x.hot === w.hot) : [];
+    const on = group.length && T >= group[0].t0 - .05 && T <= group[group.length - 1].t1 + .25;
+    return `<span class="${w.hot >= 0 ? "h" : ""} ${on ? "on" : ""}">${w.w.replace(/&/g, "&amp;")}</span>`;
+  }).join("") + "</div>").join("");
+  document.getElementById("bar").style.width = 1920 * clamp(T / D.total) + "px";
+};
+
+window.thumbnail = () => {
+  document.getElementById("cap").style.display = "none";
+  document.getElementById("bar").style.display = "none";
+  root.innerHTML = "";
+  const l = el(root, "", "", "layer");
+  el(l, `<div class="kick">Procurement concentration analytics</div><h1 style="font-size:96px;margin-top:34px">Spread out,<br>or <i style="color:var(--bronze)">concentrated?</i></h1><div class="lab" style="font-size:32px;margin-top:40px">Brazilian Ministry of Education contracting, 2023 to 2025</div>`, box(96, 260, 900));
+  el(l, `<div class="num" style="font-size:170px">${int(F.full.hhi)}</div><div class="lab" style="font-size:32px">HHI, which looks spread out</div>`, box(1060, 190, 764, 330), "card");
+  el(l, `<div class="num" style="font-size:170px">${dec(F.full.top5)}</div><div class="lab" style="font-size:32px">held by five supplier groups</div>`, box(1060, 550, 764, 330), "card dark");
+  el(l, "Real public data from Compras.gov.br. Contracted value, not payments.", box(96, 940, 1500) + "font-size:30px;color:var(--muted)");
+};
+</script>
+</body>
+</html>
